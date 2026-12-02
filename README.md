@@ -4,7 +4,7 @@
      ✦  m i n i m a l   d u s k  ✦
 ```
 
-<h1>🌌 DIAVALGA — dwm & st</h1>
+<h1>🌌 Deep Purple DWM</h1>
 
 <p>
   <i>setup suckless bernuansa ungu kosmik yang bersih, ringan, dan penuh karakter untuk Arch Linux</i>
