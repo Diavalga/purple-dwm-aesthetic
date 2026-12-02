@@ -72,9 +72,11 @@ static char dmenumon[8]; /* component of dmenucmd, manipulated in spawn() */
 static const char *termcmd[]  = { "st", NULL };
 static const char *dmenucmd[] = { "rofi", "-show", "drun", NULL };
 static const char *filemanager[] = { "pcmanfm", NULL };
+static const char *clipcmd[] = { "clipmenu", NULL };
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
+	{ MODKEY, 			XK_v, 	   spawn, 	   {.v = clipcmd } },
 	{ MODKEY,			XK_e,	   spawn,	   {.v = filemanager } },
 	{ MODKEY,                       XK_p,      spawn,          {.v = dmenucmd } },
 	{ MODKEY,                       XK_t,	   spawn,          {.v = termcmd } },
