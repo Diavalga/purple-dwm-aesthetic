@@ -3,7 +3,7 @@
 <h1>🌌 Deep Purple DWM</h1>
 
 <p>
-  <i>setup suckless bernuansa ungu kosmik yang bersih, ringan, dan penuh karakter untuk Arch Linux</i>
+  <i>setup suckless bernuansa ungu kosmik yang bersih dan ringan untuk Arch Linux</i>
 </p>
 
 <p>
