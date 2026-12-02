@@ -1,9 +1,5 @@
 <div align="center">
 
-```
-     ✦  m i n i m a l   d u s k  ✦
-```
-
 <h1>🌌 Deep Purple DWM</h1>
 
 <p>
