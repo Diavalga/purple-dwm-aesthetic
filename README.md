@@ -203,6 +203,7 @@ cd ../st && sudo make clean install
 Simpan konfigurasi berikut ke `~/.xinitrc` untuk memuat wallpaper, `picom`, status bar, clipboard daemon, dan `powerwatch.sh` sebelum menjalankan `dwm`:
 
 ```sh
+<<<<<<< HEAD
 #!/bin/sh
 pkill -f dwmstatus.sh
 ~/.fehbg
@@ -212,6 +213,25 @@ export CM_LAUNCHER=rofi
 clipmenud &
 pkill -f powerwatch.sh
 ~/.local/bin/powerwatch.sh &
+=======
+sudo pacman -S base-devel libx11 libxft libxinerama \
+    rofi feh xcompmgr pcmanfm scrot xclip \
+    brightnessctl wireplumber \
+    ttf-jetbrains-mono-nerd noto-fonts-emoji
+```
+
+</details>
+
+<details>
+<summary><b>~/.xinitrc</b></summary>
+
+```sh
+#!/bin/sh
+pkill -f dwmstatus.sh
+~/.fehbg
+xcompmgr &
+~/.local/bin/dwmstatus.sh &
+>>>>>>> ebb4053c3934d791273a5a01bf6774a16ff2baf8
 exec dwm
 ```
 
