@@ -3,34 +3,50 @@
 #include <X11/XF86keysym.h>
 
 /* appearance */
-static const unsigned int borderpx  = 2;        /* border pixel of windows */
+static const unsigned int borderpx  = 2;        /* [BOLEH DIUBAH: tebal border jendela] */
+static const unsigned int gappx     = 10;       /* [BOLEH DIUBAH: jarak/gap antar jendela] */
 static const unsigned int snap      = 32;       /* snap pixel */
 static const int showbar            = 1;        /* 0 means no bar */
 static const int topbar             = 1;        /* 0 means bottom bar */
-static const int vertpad	    = 10;
-static const int sidepad 	    = 10;
+static const int vertpad            = 10;       /* [BOLEH DIUBAH: jarak bar dari atas layar] */
+static const int sidepad            = 12;       /* [BOLEH DIUBAH: jarak bar dari kiri/kanan] */
+static const int pill_gap           = 6;        /* [BOLEH DIUBAH: jarak antar blok pill di bar] */
 static const char *fonts[]          = {
 	"JetBrainsMono Nerd Font:size=11:antialias=true:autohint=true",
 	"Noto Color Emoji:size=10"
 };
 static const char dmenufont[]       = "JetBrainsMono Nerd Font:size=11";
 
-/* Dark Purple */
-static const char col_base[]        = "#120a1f"; /* background bar (ungu sangat gelap) */
-static const char col_surface[]     = "#2a1a47"; /* border tidak aktif */
-static const char col_text[]        = "#cdbfe8"; /* teks & ikon tag tidak aktif */
-static const char col_purple[]      = "#6a2fb0"; /* latar tag aktif (dark purple) */
+
+static const char col_base[]        = "#000000"; /* latar bar (transparan lewat alpha) */
+static const char col_pill[]        = "#1e1233"; /* latar blok pill tidak aktif */
+static const char col_surface[]     = "#2a1a47"; /* border tidak aktif & pill judul */
+static const char col_text[]        = "#a896c9"; /* teks & ikon tag tidak aktif */
+static const char col_purple[]      = "#7b2cbf"; /* latar tag aktif (ungu kontras) */
 static const char col_accent[]      = "#9d4edd"; /* border window aktif */
 static const char col_bright[]      = "#f0e6ff"; /* teks & ikon tag aktif */
 
+static const unsigned int baralpha    = 0x00;    /* 0x00 = latar bar transparan penuh */
+static const unsigned int borderalpha = OPAQUE;
+
 static const char *colors[][3]      = {
-	/*               fg         bg         border   */
-	[SchemeNorm] = { col_text,  col_base,  col_surface },
-	[SchemeSel]  = { col_bright, col_purple, col_accent },
+	/*                fg          bg           border   */
+	[SchemeNorm]  = { col_text,   col_base,    col_surface },
+	[SchemeSel]   = { col_bright, col_purple,  col_accent  },
+	[SchemePill]  = { col_text,   col_pill,    col_surface },
+	[SchemeTitle] = { col_bright, col_surface, col_accent  },
 };
 
-/* tagging */
-static const char *tags[] = { "", "", "", "", "", "", "", "", "" };
+static const unsigned int alphas[][3] = {
+	/*                fg      bg        border     */
+	[SchemeNorm]  = { OPAQUE, baralpha, borderalpha },
+	[SchemeSel]   = { OPAQUE, OPAQUE,   borderalpha },
+	[SchemePill]  = { OPAQUE, OPAQUE,   borderalpha },
+	[SchemeTitle] = { OPAQUE, OPAQUE,   borderalpha },
+};
+
+/* === IKON TAG BULAT NERD FONT (BOLEH DIUBAH) === */
+static const char *tags[] = { "󰆍", "󰖟", "", "󰉋", "󰎆", "󰭹", "󰕧", "󰒓", "󰄛" }; 
 
 static const Rule rules[] = {
 	/* xprop(1):
@@ -71,15 +87,18 @@ static const Layout layouts[] = {
 static char dmenumon[8]; /* component of dmenucmd, manipulated in spawn() */
 static const char *termcmd[]  = { "st", NULL };
 static const char *dmenucmd[] = { "rofi", "-show", "drun", NULL };
+static const char *rofiwincmd[] = { "rofi", "-show", "window", NULL };
 static const char *filemanager[] = { "pcmanfm", NULL };
 static const char *clipcmd[] = { "clipmenu", NULL };
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
-	{ MODKEY, 			XK_v, 	   spawn, 	   {.v = clipcmd } },
-	{ MODKEY,			XK_e,	   spawn,	   {.v = filemanager } },
+	{ MODKEY,                       XK_v,      spawn,          {.v = clipcmd } },
+	{ MODKEY,                       XK_e,      spawn,          {.v = filemanager } },
 	{ MODKEY,                       XK_p,      spawn,          {.v = dmenucmd } },
-	{ MODKEY,                       XK_t,	   spawn,          {.v = termcmd } },
+	{ MODKEY|ShiftMask,             XK_w,      spawn,          {.v = rofiwincmd } },
+	{ MODKEY|ShiftMask,             XK_e,      spawn,          SHCMD("~/.config/rofi/powermenu.sh") },
+	{ MODKEY,                       XK_t,      spawn,          {.v = termcmd } },
 	{ MODKEY,                       XK_b,      togglebar,      {0} },
 	{ MODKEY,                       XK_j,      focusstack,     {.i = +1 } },
 	{ MODKEY,                       XK_k,      focusstack,     {.i = -1 } },
@@ -90,7 +109,7 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_Return, zoom,           {0} },
 	{ MODKEY,                       XK_Tab,    view,           {0} },
 	{ MODKEY|ShiftMask,             XK_c,      killclient,     {0} },
-	{ MODKEY|ShiftMask,             XK_t,     setlayout,      {.v = &layouts[0]} },
+	{ MODKEY|ShiftMask,             XK_t,      setlayout,      {.v = &layouts[0]} },
 	{ MODKEY,                       XK_f,      setlayout,      {.v = &layouts[1]} },
 	{ MODKEY,                       XK_m,      setlayout,      {.v = &layouts[2]} },
 	{ MODKEY,                       XK_space,  setlayout,      {0} },
@@ -101,7 +120,8 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_period, focusmon,       {.i = +1 } },
 	{ MODKEY|ShiftMask,             XK_comma,  tagmon,         {.i = -1 } },
 	{ MODKEY|ShiftMask,             XK_period, tagmon,         {.i = +1 } },
-	TAGKEYS(                        XK_1,                      0)
+	
+  TAGKEYS(                        XK_1,                      0)
 	TAGKEYS(                        XK_2,                      1)
 	TAGKEYS(                        XK_3,                      2)
 	TAGKEYS(                        XK_4,                      3)
@@ -110,21 +130,25 @@ static const Key keys[] = {
 	TAGKEYS(                        XK_7,                      6)
 	TAGKEYS(                        XK_8,                      7)
 	TAGKEYS(                        XK_9,                      8)
-/* tombol fungsi */
+
+  /* tombol fungsi */
 	{ 0,                            XK_F1,     spawn,          SHCMD("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle") },
 	{ 0,                            XK_F2,     spawn,          SHCMD("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-") },
 	{ 0,                            XK_F3,     spawn,          SHCMD("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+") },
 	{ 0,                            XK_F4,     spawn,          SHCMD("brightnessctl set 5%-") },
 	{ 0,                            XK_F5,     spawn,          SHCMD("brightnessctl set 5%+") },
 	{ 0,                            XK_F8,     spawn,          SHCMD("xrandr --output HDMI-A-0 --auto --same-as eDP") },
-	{ 0,                            XK_F11,    spawn,          SHCMD("mkdir -p ~/Pictures && scrot ~/Pictures/%Y-%m-%d_%H-%M-%S.png") },
-	{ MODKEY|ShiftMask,             XK_s,      spawn,          SHCMD("rm -f /tmp/ss.png; scrot -s /tmp/ss.png && xclip -selection clipboard -t image/png -i /tmp/ss.png") },
+  { 0,                            XK_F11,    spawn,          SHCMD("rm -f /tmp/ss.png; scrot -s /tmp/ss.png && xclip -selection clipboard -t image/png -i /tmp/ss.png") },
+	{ 0,                            XF86XK_AudioMute,          spawn, SHCMD("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle") },
+	{ 0,                            XF86XK_AudioLowerVolume,   spawn, SHCMD("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-") },
+	{ 0,                            XF86XK_AudioRaiseVolume,   spawn, SHCMD("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+") },
+	{ 0,                            XF86XK_MonBrightnessDown,  spawn, SHCMD("brightnessctl set 5%-") },
+	{ 0,                            XF86XK_MonBrightnessUp,    spawn, SHCMD("brightnessctl set 5%+") },
+  { MODKEY|ShiftMask,             XK_s,      spawn,          SHCMD("rm -f /tmp/ss.png; scrot -s /tmp/ss.png && xclip -selection clipboard -t image/png -i /tmp/ss.png") },
 	{ MODKEY|ShiftMask,             XK_q,      quit,           {0} },
 
 };
 
-/* button definitions */
-/* click can be ClkTagBar, ClkLtSymbol, ClkStatusText, ClkWinTitle, ClkClientWin, or ClkRootWin */
 static const Button buttons[] = {
 	/* click                event mask      button          function        argument */
 	{ ClkLtSymbol,          0,              Button1,        setlayout,      {0} },

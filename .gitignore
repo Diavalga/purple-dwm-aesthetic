@@ -1,9 +1,17 @@
+# Build artifacts
 *.o
 *.orig
 *.rej
+*.tar.gz
+
+# Compiled binaries
 dwm/dwm
 st/st
+
+# Unpatched / local tools
 dmenu/
+
+# Backups
 *.bak
-dmenu/
-*.bak
+backup/
+backup_*/

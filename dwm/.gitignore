@@ -1,0 +1,10 @@
+
+*.o
+/dwm
+
+
+*.bak
+*.orig
+*.rej
+
+backup_*/
